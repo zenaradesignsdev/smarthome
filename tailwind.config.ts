@@ -10,8 +10,6 @@ const config: Config = {
     extend: {
       fontFamily: {
         sans: ['var(--font-sans)', 'system-ui', 'sans-serif'],
-        display: ['var(--font-display)', 'Georgia', 'serif'],
-        headline: ['var(--font-headline)', 'Arial Narrow', 'sans-serif'],
       },
       colors: {
         border: 'hsl(var(--border))',
@@ -52,24 +50,19 @@ const config: Config = {
           foreground: 'hsl(var(--brand-foreground))',
           muted: 'hsl(var(--brand-muted))',
         },
-        // Surface system
-        surface: {
-          DEFAULT: 'hsl(var(--background))',
-          'container-lowest': 'hsl(var(--surface-container-lowest))',
-          'container-low': 'hsl(var(--surface-container-low))',
-          container: 'hsl(var(--surface-container))',
-          'container-high': 'hsl(var(--surface-container-high))',
-          'container-highest': 'hsl(var(--surface-container-highest))',
+        // Site palette
+        ink: {
+          DEFAULT: 'hsl(var(--ink))',
+          raised: 'hsl(var(--ink-raised))',
+          muted: 'hsl(var(--ink-muted))',
+          line: 'hsl(var(--ink-line))',
         },
-        'on-surface': 'hsl(var(--foreground))',
-        'on-surface-variant': 'hsl(var(--on-surface-variant))',
-        'outline-variant': 'hsl(var(--outline-variant))',
-        'primary-container': 'hsl(var(--primary-container))',
-        'on-primary': 'hsl(var(--primary-foreground))',
-        'on-primary-container': 'hsl(var(--on-primary-container))',
-        'tertiary-container': 'hsl(var(--tertiary-container))',
+      },
+      transitionTimingFunction: {
+        settle: 'cubic-bezier(0.22, 1, 0.36, 1)',
       },
       borderRadius: {
+        panel: '0.75rem',
         lg: 'var(--radius)',
         md: 'calc(var(--radius) - 2px)',
         sm: 'calc(var(--radius) - 4px)',

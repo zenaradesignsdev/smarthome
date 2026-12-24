@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import { fontSans, fontHeadline } from '@/lib/fonts'
+import { fontSans } from '@/lib/fonts'
 import { Providers } from '@/providers/Providers'
 import { generateMetadata } from '@/lib/metadata'
 import '@/app/globals.css'
@@ -32,10 +32,7 @@ const jsonLd = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html
-      lang="en"
-      className={`${fontSans.variable} ${fontHeadline.variable}`}
-    >
+    <html lang="en" className={fontSans.variable}>
       <head>
         <script
           type="application/ld+json"

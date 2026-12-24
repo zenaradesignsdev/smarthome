@@ -1,5 +1,6 @@
 import { Star } from 'lucide-react'
-import { FadeIn, FadeInStagger, FadeInItem } from '@/components/ui/fade-in'
+import { cn } from '@/lib/cn'
+import { RevealText } from '@/components/ui/reveal-text'
 
 const testimonials = [
   {
@@ -24,48 +25,44 @@ const testimonials = [
 
 export function Testimonials() {
   return (
-    <section className="py-24 px-6 bg-background border-y border-outline-variant/5">
-      <div className="max-w-7xl mx-auto">
-        <FadeIn className="text-center mb-16">
-          <span className="text-xs text-primary uppercase tracking-[0.3em] font-black">
-            Client Feedback
-          </span>
-          <h2 className="text-4xl font-bold font-headline uppercase tracking-tight mt-4">
-            Security Proven in the Field
-          </h2>
-        </FadeIn>
+    <section className="bg-card py-20 lg:py-32">
+      <div className="shell">
+        <p className="font-semibold text-muted-foreground">Client Feedback</p>
+        <h2 className="type-display mt-3 text-4xl sm:text-5xl"><RevealText>Security Proven in the Field</RevealText></h2>
 
-        <FadeInStagger className="grid grid-cols-1 md:grid-cols-3 gap-8">
-          {testimonials.map(({ quote, name, location }) => (
-            <FadeInItem key={name}>
-            <div
-              className="bg-surface-container p-8 rounded-2xl border border-outline-variant/10 flex flex-col justify-between h-full"
-            >
-              <div>
-                <div className="flex gap-1 mb-6">
-                  {Array.from({ length: 5 }).map((_, i) => (
-                    <Star
-                      key={i}
-                      className="h-5 w-5 text-primary-container fill-primary-container"
-                    />
+        <div className="mt-12 grid gap-12 lg:mt-16 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-x-20">
+          {testimonials.map(({ quote, name, location }, i) => {
+            const lead = i === 0
+            return (
+              <figure
+                key={name}
+                className={cn(
+                  'flex flex-col',
+                  lead ? 'lg:row-span-2' : 'border-t border-border pt-10 lg:pt-8',
+                  i === 1 && 'lg:border-t-0 lg:pt-0',
+                )}
+              >
+                <div role="img" aria-label="5 out of 5 stars" className="flex gap-1">
+                  {Array.from({ length: 5 }).map((_, s) => (
+                    <Star key={s} className={cn('fill-primary text-primary', lead ? 'h-6 w-6' : 'h-4 w-4')} />
                   ))}
                 </div>
-                <p className="text-lg text-foreground font-medium leading-relaxed mb-8 italic">
+                <blockquote
+                  className={cn(
+                    'mt-5 text-pretty',
+                    lead ? 'type-title text-2xl !leading-snug sm:text-[2.125rem]' : 'text-lg leading-relaxed',
+                  )}
+                >
                   &ldquo;{quote}&rdquo;
-                </p>
-              </div>
-              <div className="pt-6 border-t border-outline-variant/10">
-                <h4 className="font-headline uppercase font-bold tracking-wider text-primary">
-                  {name}
-                </h4>
-                <p className="text-xs uppercase tracking-widest text-on-surface-variant font-bold">
-                  {location}
-                </p>
-              </div>
-            </div>
-            </FadeInItem>
-          ))}
-        </FadeInStagger>
+                </blockquote>
+                <figcaption className="mt-5">
+                  <span className="font-semibold">{name}</span>
+                  <span className="block text-muted-foreground">{location}</span>
+                </figcaption>
+              </figure>
+            )
+          })}
+        </div>
       </div>
     </section>
   )

@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect } from 'react'
+import { buttonVariants } from '@/components/ui/button'
 
 interface ErrorPageProps {
   error: Error & { digest?: string }
@@ -13,12 +14,12 @@ export default function ErrorPage({ error, reset }: ErrorPageProps) {
   }, [error])
 
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center px-4 text-center">
-      <h1 className="font-display text-6xl font-semibold tracking-tight">Error</h1>
+    <main className="flex min-h-[100dvh] flex-col items-center justify-center px-4 text-center">
+      <h1 className="type-display text-6xl">Error</h1>
       <p className="mt-4 text-muted-foreground">An unexpected error occurred.</p>
       <button
         onClick={reset}
-        className="mt-8 text-sm underline underline-offset-4 hover:text-foreground"
+        className={buttonVariants({ className: 'mt-8' })}
       >
         Try again
       </button>

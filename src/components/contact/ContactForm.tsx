@@ -13,6 +13,7 @@ import {
   FormLabel,
   FormMessage,
 } from '@/components/ui/form'
+import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 
@@ -55,18 +56,6 @@ export function ContactForm() {
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit((data) => mutate(data))} noValidate className="space-y-6">
-        {/* Honeypot — hidden from real users, bots fill it, server rejects those submissions */}
-        <div aria-hidden="true" className="absolute left-[-9999px] h-0 w-0 overflow-hidden">
-          <label htmlFor="website">Website</label>
-          <input
-            id="website"
-            type="text"
-            tabIndex={-1}
-            autoComplete="off"
-            {...form.register('website')}
-          />
-        </div>
-
         <div className="grid gap-6 sm:grid-cols-2">
           <FormField
             control={form.control}
@@ -142,14 +131,21 @@ export function ContactForm() {
           )}
         />
 
-        <button
-          type="submit"
-          disabled={isPending}
-          className="relative overflow-hidden gold-gradient text-on-primary font-bold px-8 py-4 rounded-xl text-base font-headline uppercase tracking-wider hover:shadow-[0_0_32px_rgba(255,193,7,0.45)] transition-shadow group disabled:opacity-50 disabled:cursor-not-allowed w-full sm:w-auto"
-        >
-          <span className="relative z-10">{isPending ? 'Sending…' : 'Send Message'}</span>
-          <span className="absolute inset-0 w-1/3 -skew-x-[18deg] bg-white/25 -translate-x-full group-hover:translate-x-[400%] transition-transform duration-700 ease-out" />
-        </button>
+        <Button type="submit" size="lg" disabled={isPending} className="w-full sm:w-auto">
+          {isPending ? 'Sending…' : 'Send Message'}
+        </Button>
+
+        {/* Honeypot — hidden from real users, bots fill it, server rejects those submissions */}
+        <div aria-hidden="true" className="absolute left-[-9999px] h-0 w-0 overflow-hidden">
+          <label htmlFor="website">Website</label>
+          <input
+            id="website"
+            type="text"
+            tabIndex={-1}
+            autoComplete="off"
+            {...form.register('website')}
+          />
+        </div>
       </form>
     </Form>
   )

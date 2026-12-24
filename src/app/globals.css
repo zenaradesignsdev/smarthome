@@ -3,56 +3,38 @@
 @tailwind utilities;
 
 @layer base {
-  html {
-    scroll-behavior: smooth;
-    overflow-x: hidden;
-  }
-
-  body {
-    overflow-x: hidden;
-  }
-
   :root {
-    /* ─── Smart House — Dark Editorial Palette ─── */
-    --background: 0 0% 7.5%;             /* #131313 */
-    --foreground: 20 7% 89%;             /* #E5E2E1 */
-    --card: 0 0% 12.4%;                  /* #201F1F */
-    --card-foreground: 20 7% 89%;
-    --popover: 0 0% 10.8%;               /* #1C1B1B */
-    --popover-foreground: 20 7% 89%;
-    --primary: 38 100% 84%;              /* #FFE4AF — light gold */
-    --primary-foreground: 44 100% 12%;   /* #3F2E00 — dark on gold */
-    --secondary: 37 61% 69%;             /* #E4C27C */
-    --secondary-foreground: 44 100% 12%;
-    --muted: 0 0% 16.5%;                 /* #2A2A2A */
-    --muted-foreground: 36 30% 75%;      /* #D4C5AB */
-    --accent: 0 0% 16.5%;               /* #2A2A2A */
-    --accent-foreground: 20 7% 89%;
-    --destructive: 354 100% 29%;         /* #93000A */
-    --destructive-foreground: 4 100% 84%;
-    --border: 36 22% 25%;                /* #4F4632 */
-    --input: 0 0% 20.8%;                 /* #353534 */
-    --ring: 45 100% 51%;                 /* #FFC107 — gold focus ring */
-    --radius: 0.125rem;
+    /* ─── IK Smart Solution: paper, graphite, signal yellow ─── */
+    --background: 204 14% 95%;
+    --foreground: 204 16% 10%;
+    --card: 0 0% 100%;
+    --card-foreground: 204 16% 10%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 204 16% 10%;
+    --primary: 45 100% 51%;              /* #FFC107, the logo yellow */
+    --primary-foreground: 204 16% 10%;
+    --secondary: 204 12% 90%;
+    --secondary-foreground: 204 16% 10%;
+    --muted: 204 12% 90%;
+    --muted-foreground: 204 9% 34%;
+    --accent: 204 12% 90%;
+    --accent-foreground: 204 16% 10%;
+    --destructive: 354 80% 38%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 204 11% 82%;
+    --input: 204 8% 54%;                 /* 3:1 against white, for field outlines */
+    --ring: 204 16% 10%;
+    --radius: 0.5rem;
 
-    /* ─── Brand ─── */
-    --brand: 45 100% 51%;               /* #FFC107 */
-    --brand-foreground: 44 100% 12%;    /* #3F2E00 */
-    --brand-muted: 38 100% 84%;         /* #FFE4AF */
+    --brand: 45 100% 51%;
+    --brand-foreground: 204 16% 10%;
+    --brand-muted: 45 100% 88%;
 
-    /* ─── Surface system ─── */
-    --surface-container-lowest: 0 0% 5.5%;      /* #0E0E0E */
-    --surface-container-low: 0 0% 10.8%;         /* #1C1B1B */
-    --surface-container: 0 0% 12.4%;             /* #201F1F */
-    --surface-container-high: 0 0% 16.5%;        /* #2A2A2A */
-    --surface-container-highest: 0 0% 20.8%;     /* #353534 */
-
-    /* ─── Semantic colour tokens ─── */
-    --on-surface-variant: 36 30% 75%;            /* #D4C5AB */
-    --outline-variant: 36 22% 25%;               /* #4F4632 */
-    --primary-container: 45 100% 51%;            /* #FFC107 — gold CTA */
-    --on-primary-container: 45 100% 21%;         /* #6D5100 */
-    --tertiary-container: 188 100% 50%;          /* #00DEFD */
+    /* ─── Dark surfaces (nav, philosophy, footer) ─── */
+    --ink: 204 16% 10%;
+    --ink-raised: 204 13% 15%;
+    --ink-muted: 204 10% 72%;
+    --ink-line: 204 10% 26%;
   }
 
   * {
@@ -60,57 +42,110 @@
   }
 
   html {
-    @apply scroll-smooth;
+    scroll-behavior: smooth;
+    scroll-padding-top: 5.5rem;
   }
 
   body {
     @apply bg-background font-sans text-foreground antialiased;
+    /* clip, not hidden: hidden would break position: sticky */
+    overflow-x: clip;
+  }
+
+  ::selection {
+    @apply bg-primary text-primary-foreground;
   }
 
   :focus-visible {
     @apply outline-none ring-2 ring-ring ring-offset-2 ring-offset-background;
   }
-}
 
-@layer utilities {
-  .glass-panel {
-    background: rgba(42, 42, 42, 0.4);
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
-  }
-
-  .gold-gradient {
-    background: linear-gradient(135deg, #ffe4af 0%, #ffc107 100%);
-  }
-
-  .text-glow-gold {
-    text-shadow: 0 0 15px rgba(255, 193, 7, 0.3);
+  .on-ink :focus-visible {
+    @apply ring-primary ring-offset-ink;
   }
 }
 
-@keyframes fade-in-up {
-  from { opacity: 0; transform: translateY(28px); }
-  to   { opacity: 1; transform: translateY(0); }
+@layer components {
+  .shell {
+    @apply mx-auto w-full max-w-[84rem] px-5 sm:px-8;
+  }
+
+  .type-display {
+    font-stretch: 114%;
+    @apply text-balance font-semibold leading-[1.02] tracking-[-0.03em];
+  }
+
+  .type-title {
+    font-stretch: 108%;
+    @apply font-semibold leading-tight tracking-[-0.015em];
+  }
+
+  .type-lead {
+    @apply text-pretty text-lg leading-relaxed text-muted-foreground;
+  }
 }
 
-.animate-hero {
-  animation: fade-in-up 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+/* ─── Hero entrance ─── */
+@keyframes hero-rise {
+  from { opacity: 0; transform: translateY(20px); }
 }
+@keyframes hero-settle {
+  from { transform: scale(1.06); }
+}
+.animate-hero { animation: hero-rise 0.8s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+.animate-hero-photo { animation: hero-settle 1.6s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+
+/* ─── Text reveals ─── */
+/* Padding gives descenders and side bearings room inside the mask; the margin cancels it out. */
+.text-mask {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: bottom;
+  padding: 0.08em 0.06em 0.2em;
+  margin: -0.08em -0.06em -0.2em;
+}
+
+/* Hero words pull into focus, like a lens finding its subject */
+@keyframes hero-focus {
+  from { opacity: 0; filter: blur(0.22em); transform: scale(1.06); }
+}
+.hero-word {
+  display: inline-block;
+  transform-origin: 0 60%;
+  animation: hero-focus 0.9s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+.reveal-word { display: inline-block; }
+[data-reveal='waiting'] .reveal-word { transform: translateY(125%); transition: none; }
+[data-reveal='shown'] .reveal-word { transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1); }
+
+/* A detection frame closing in on its target */
+@keyframes frame-lock {
+  from { opacity: 0; transform: scale(1.35); }
+}
+.animate-frame { animation: frame-lock 0.6s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+
+/* ─── Floor plan: each service is a layer that switches on ─── */
+.plan-layer { opacity: 0; transition: opacity 0.35s cubic-bezier(0.22, 1, 0.36, 1); }
+.plan-layer[data-on='true'] { opacity: 1; }
+.plan-spread {
+  transform: scale(0.6);
+  transform-box: view-box;
+  transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.plan-layer[data-on='true'] .plan-spread { transform: scale(1); }
+
+/* Time left on the current service; when it ends, the plan advances */
+@keyframes progress {
+  from { transform: scaleX(0); }
+}
+.animate-progress { animation: progress 3.2s linear both; }
 
 @media (prefers-reduced-motion: reduce) {
-  .animate-hero { animation: none; opacity: 1; transform: none; }
-}
-
-@keyframes marquee {
-  0% { transform: translateX(0); }
-  100% { transform: translateX(-50%); }
-}
-
-.animate-marquee {
-  animation: marquee 18s linear infinite;
-  will-change: transform;
-}
-
-.animate-marquee:hover {
-  animation-play-state: paused;
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    transition-duration: 0.01ms !important;
+  }
 }

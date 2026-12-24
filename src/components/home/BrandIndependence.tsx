@@ -1,4 +1,4 @@
-import { FadeIn, FadeInStagger, FadeInItem } from '@/components/ui/fade-in'
+import { ScrollStatement } from './ScrollStatement'
 
 const pillars = [
   {
@@ -20,89 +20,35 @@ const pillars = [
 
 export function BrandIndependence() {
   return (
-    <section className="py-32 px-6 bg-[#0d0d0d] relative overflow-hidden">
-      {/* Dot grid texture */}
-      <div
-        className="absolute inset-0 opacity-[0.09] pointer-events-none"
-        style={{
-          backgroundImage: 'radial-gradient(circle, #fff 1px, transparent 1px)',
-          backgroundSize: '32px 32px',
-        }}
-      />
+    <section className="on-ink bg-ink py-20 text-white lg:py-32">
+      <div className="shell">
+        <p className="font-semibold text-ink-muted">Our Philosophy</p>
 
-      {/* Diagonal line overlay */}
-      <div
-        className="absolute inset-0 opacity-[0.06] pointer-events-none"
-        style={{
-          backgroundImage: 'repeating-linear-gradient(45deg, #ffffff 0px, #ffffff 1px, transparent 1px, transparent 40px)',
-        }}
-      />
-
-      {/* Gold radial glow — top centre */}
-      <div className="absolute inset-0 pointer-events-none">
-        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[900px] h-[500px] bg-primary-container/10 blur-[120px] rounded-full" />
-        <div className="absolute bottom-0 right-0 w-[500px] h-[350px] bg-primary-container/6 blur-[100px] rounded-full" />
-      </div>
-
-      {/* Top + bottom edge fades to blend with adjacent sections */}
-      <div className="absolute top-0 left-0 right-0 h-24 bg-gradient-to-b from-background to-transparent pointer-events-none" />
-      <div className="absolute bottom-0 left-0 right-0 h-24 bg-gradient-to-t from-background to-transparent pointer-events-none" />
-
-      <div className="max-w-7xl mx-auto relative z-10">
-
-        {/* ── Top label ── */}
-        <FadeIn>
-          <p className="text-[0.65rem] uppercase tracking-[0.35em] text-on-surface-variant/50 font-headline mb-10">
-            Our Philosophy
-          </p>
-        </FadeIn>
-
-        {/* ── Split manifesto row ── */}
-        <div className="grid lg:grid-cols-[1fr_auto] gap-12 items-end border-b border-outline-variant/10 pb-16 mb-16">
-
-          {/* Big headline */}
-          <FadeIn delay={0.05}>
-            <h2 className="font-headline font-bold uppercase leading-[0.9] tracking-tight text-5xl md:text-6xl xl:text-7xl">
-              <span className="block text-foreground">We Don&apos;t</span>
-              <span className="block text-foreground">Sell Brands —</span>
-              <span className="block text-primary-container text-glow-gold">We Build Solutions</span>
-            </h2>
-          </FadeIn>
-
-          {/* Pull quote */}
-          <FadeIn delay={0.35} className="lg:max-w-[320px] xl:max-w-[380px]">
-            <blockquote>
-              <p className="text-base md:text-lg text-on-surface-variant leading-relaxed">
-                &ldquo;We don&apos;t sell what&apos;s convenient for us&nbsp;—&nbsp;we build
-                what&apos;s right for you.&rdquo;
-              </p>
-              <p className="mt-4 text-[0.65rem] uppercase tracking-[0.25em] text-on-surface-variant/40 font-headline">
-                — Ilkhom Khamidov
-              </p>
-            </blockquote>
-          </FadeIn>
+        <div className="mt-6 grid gap-10 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-end lg:gap-16">
+          <ScrollStatement />
+          <blockquote>
+            <p className="text-lg leading-relaxed">
+              &ldquo;We don&apos;t sell what&apos;s convenient for us&nbsp;—&nbsp;we build
+              what&apos;s right for you.&rdquo;
+            </p>
+            <footer className="mt-3 text-ink-muted">— Ilkhom Khamidov</footer>
+          </blockquote>
         </div>
 
-        {/* ── Three pillars — staggered ── */}
-        <FadeInStagger className="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-outline-variant/60">
-          {pillars.map(({ number, title, body }, i) => (
-            <FadeInItem
+        <ul className="mt-16 border-t border-ink-line lg:mt-24">
+          {pillars.map(({ number, title, body }) => (
+            <li
               key={number}
-              className={i === 0 ? 'md:pr-12' : i === pillars.length - 1 ? 'md:pl-12' : 'md:px-12'}
+              className="grid gap-x-10 gap-y-3 border-b border-ink-line py-8 sm:grid-cols-[3rem_minmax(0,1fr)] lg:grid-cols-[3rem_minmax(0,5fr)_minmax(0,7fr)] lg:py-10"
             >
-              <div className="py-8 md:py-0 group">
-                <span className="block text-2xl font-bold font-headline text-primary-container mb-5">
-                  {number}
-                </span>
-                <h3 className="text-lg font-bold font-headline uppercase tracking-wide text-foreground mb-3 group-hover:text-primary-container transition-colors duration-300">
-                  {title}
-                </h3>
-                <p className="text-sm text-on-surface-variant leading-relaxed">{body}</p>
-              </div>
-            </FadeInItem>
+              <span className="type-title text-2xl text-primary">{number}</span>
+              <h3 className="type-title text-2xl lg:text-3xl">{title}</h3>
+              <p className="max-w-[60ch] text-lg leading-relaxed text-ink-muted sm:col-start-2 lg:col-start-3">
+                {body}
+              </p>
+            </li>
           ))}
-        </FadeInStagger>
-
+        </ul>
       </div>
     </section>
   )

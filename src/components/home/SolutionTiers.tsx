@@ -1,7 +1,8 @@
 import Link from 'next/link'
 import { Check } from 'lucide-react'
 import { cn } from '@/lib/cn'
-import { FadeIn, FadeInStagger, FadeInItem } from '@/components/ui/fade-in'
+import { buttonVariants } from '@/components/ui/button'
+import { RevealText } from '@/components/ui/reveal-text'
 
 const tiers = [
   {
@@ -52,87 +53,72 @@ const tiers = [
 
 export function SolutionTiers() {
   return (
-    <section id="packages" className="py-24 px-6 bg-background">
-      <div className="max-w-7xl mx-auto">
-        <FadeIn className="text-center mb-16 space-y-4">
-          <span className="text-xs text-primary uppercase tracking-[0.3em] font-black">
-            Service Packages
-          </span>
-          <h2 className="text-4xl font-bold font-headline uppercase tracking-tight">
-            Same Service. Every Package.
-          </h2>
-          <p className="text-on-surface-variant max-w-2xl mx-auto leading-relaxed">
+    <section id="packages" className="py-20 lg:py-32">
+      <div className="shell">
+        <div className="grid gap-5 lg:grid-cols-2 lg:items-end lg:gap-20">
+          <div>
+            <p className="font-semibold text-muted-foreground">Service Packages</p>
+            <h2 className="type-display mt-3 text-4xl sm:text-5xl"><RevealText>Same Service. Every Package.</RevealText></h2>
+          </div>
+          <p className="type-lead">
             Every package comes with the same professional installation, configuration, and support — what changes is the hardware bundle. Choose the coverage that fits your property.
           </p>
-        </FadeIn>
+        </div>
 
-        <FadeInStagger className="grid grid-cols-1 md:grid-cols-3 gap-6 items-stretch">
-          {tiers.map(({ name, tagline, priceHint, featured, features, cta }) => (
-            <FadeInItem key={name}>
-            <div
+        <div className="mt-12 grid gap-4 lg:mt-20 lg:grid-cols-[1fr_1.15fr_1fr] lg:items-center lg:gap-0">
+          {tiers.map(({ name, tagline, priceHint, featured, features, cta }, i) => (
+            <article
+              key={name}
               className={cn(
-                'flex flex-col rounded-2xl border p-8 transition-all duration-300',
+                'flex flex-col rounded-panel p-7 sm:p-9',
                 featured
-                  ? 'bg-surface-container border-primary-container/40 shadow-[0_0_40px_rgba(255,193,7,0.08)] relative'
-                  : 'bg-surface-container-low border-outline-variant/10 hover:border-outline-variant/30',
+                  ? 'on-ink bg-ink text-white lg:py-14'
+                  : 'border border-border bg-card lg:h-full',
+                i === 0 && 'lg:rounded-r-none lg:border-r-0',
+                i === 2 && 'lg:rounded-l-none lg:border-l-0',
               )}
             >
-              {featured && (
-                <div className="absolute -top-3 left-1/2 -translate-x-1/2">
-                  <span className="gold-gradient text-on-primary text-xs font-bold px-4 py-1 rounded-full font-headline uppercase tracking-widest">
-                    {priceHint}
-                  </span>
-                </div>
-              )}
-
-              <div className="mb-8">
-                {!featured && (
-                  <span className="text-xs text-on-surface-variant uppercase tracking-widest font-bold mb-3 block">
-                    {priceHint}
-                  </span>
+              <p
+                className={cn(
+                  'self-start text-sm font-semibold',
+                  featured ? 'rounded bg-primary px-2.5 py-1 text-primary-foreground' : 'py-1 text-muted-foreground',
                 )}
-                <h3 className="text-3xl font-bold font-headline uppercase tracking-tight">
-                  {name}
-                </h3>
-                <p className="text-on-surface-variant text-sm mt-2">{tagline}</p>
-                {featured && (
-                  <div className="h-0.5 w-12 bg-primary-container mt-4" />
-                )}
-              </div>
+              >
+                {priceHint}
+              </p>
+              <h3 className="type-title mt-4 text-4xl">{name}</h3>
+              <p className={cn('mt-2', featured ? 'text-ink-muted' : 'text-muted-foreground')}>{tagline}</p>
 
-              <ul className="space-y-3 flex-1 mb-8">
+              <ul
+                className={cn(
+                  'mb-8 mt-7 flex-1 space-y-3.5 border-t pt-7',
+                  featured ? 'border-ink-line' : 'border-border',
+                )}
+              >
                 {features.map((feat) => (
-                  <li key={feat} className="flex items-start gap-3 text-sm">
+                  <li key={feat} className="flex gap-3">
                     <Check
-                      className={cn(
-                        'h-4 w-4 mt-0.5 shrink-0',
-                        featured ? 'text-primary-container' : 'text-on-surface-variant',
-                      )}
+                      className={cn('mt-0.5 h-5 w-5 shrink-0', featured && 'text-primary')}
+                      strokeWidth={2}
+                      aria-hidden
                     />
-                    <span className={featured ? 'text-foreground' : 'text-on-surface-variant'}>
-                      {feat}
-                    </span>
+                    {feat}
                   </li>
                 ))}
               </ul>
 
               <Link
-                href="#contact"
-                className={cn(
-                  'block text-center font-bold py-3.5 rounded-xl font-headline uppercase tracking-wider text-sm transition-all',
-                  featured
-                    ? 'gold-gradient text-on-primary hover:shadow-[0_0_20px_rgba(255,193,7,0.4)]'
-                    : 'border border-outline-variant/30 text-on-surface-variant hover:border-primary-container/40 hover:text-foreground',
-                )}
+                href="/#contact"
+                aria-label={`${cta}: ${name}`}
+                className={buttonVariants({ variant: featured ? 'default' : 'outline', size: 'lg' })}
               >
                 {cta}
               </Link>
-            </div>
-            </FadeInItem>
+            </article>
           ))}
-        </FadeInStagger>
+        </div>
 
-        <p className="text-center text-xs text-on-surface-variant mt-8 max-w-lg mx-auto">
+        <p className="mt-8 max-w-2xl text-muted-foreground">
           All packages include a free site assessment. Camera placement, lock compatibility, and alarm zones are confirmed on-site before any work begins.
         </p>
       </div>

@@ -1,7 +1,7 @@
 export default function Loading() {
   return (
     <div
-      className="flex min-h-screen items-center justify-center"
+      className="flex min-h-[100dvh] items-center justify-center"
       aria-label="Loading"
       role="status"
     >

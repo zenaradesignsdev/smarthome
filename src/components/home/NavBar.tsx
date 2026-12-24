@@ -1,181 +1,226 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
-import { m, AnimatePresence, useReducedMotion } from 'framer-motion'
-import { Menu, X } from 'lucide-react'
+import { cn } from '@/lib/cn'
+import { buttonVariants } from '@/components/ui/button'
 
 const links = [
-  { label: 'Services', href: '#services' },
-  { label: 'How We Work', href: '#process' },
-  { label: 'Packages', href: '#packages' },
-  { label: 'Contact', href: '#contact' },
+  { label: 'Services', id: 'services' },
+  { label: 'How We Work', id: 'process' },
+  { label: 'Packages', id: 'packages' },
+  { label: 'Contact', id: 'contact' },
 ]
 
-function NavLink({ href, label, onClick }: { href: string; label: string; onClick?: () => void }) {
+const island = 'rounded-panel shadow-[0_10px_30px_-14px_hsl(204_16%_10%/0.45)]'
+
+/** Label that rolls up to a second copy of itself on hover. */
+function RollText({ children }: { children: string }) {
   return (
-    <a
-      href={href}
-      onClick={onClick}
-      className="group relative inline-flex flex-col overflow-hidden"
-      style={{ height: '1.1em' }}
+    <span className="relative block overflow-hidden leading-6">
+      <span className="block transition-transform duration-300 ease-settle group-hover:-translate-y-full">
+        {children}
+      </span>
+      <span
+        aria-hidden
+        className="absolute inset-0 translate-y-full transition-transform duration-300 ease-settle group-hover:translate-y-0"
+      >
+        {children}
+      </span>
+    </span>
+  )
+}
+
+/** Links with a camera-style frame that locks on to the hovered link, or else the section in view. */
+function DesktopLinks() {
+  const [current, setCurrent] = useState<string | null>(null)
+  const [hovered, setHovered] = useState<string | null>(null)
+  const [frame, setFrame] = useState<{ x: number; w: number } | null>(null)
+  const refs = useRef<Record<string, HTMLAnchorElement | null>>({})
+  const target = hovered ?? current
+
+  useEffect(() => {
+    const visible = new Set<string>()
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach(({ target: el, isIntersecting }) =>
+          isIntersecting ? visible.add(el.id) : visible.delete(el.id),
+        )
+        setCurrent(links.find(({ id }) => visible.has(id))?.id ?? null)
+      },
+      { rootMargin: '-45% 0px -54% 0px' },
+    )
+    links.forEach(({ id }) => {
+      const el = document.getElementById(id)
+      if (el) observer.observe(el)
+    })
+    return () => observer.disconnect()
+  }, [])
+
+  const measure = useCallback(() => {
+    const el = target ? refs.current[target] : null
+    // Keep the last position when there is no target, so the frame fades out in place.
+    if (el) setFrame({ x: el.offsetLeft, w: el.offsetWidth })
+  }, [target])
+
+  useEffect(() => {
+    measure()
+    document.fonts?.ready.then(measure)
+  }, [measure])
+
+  return (
+    <nav
+      aria-label="Main"
+      onMouseLeave={() => setHovered(null)}
+      className={cn(island, 'relative hidden h-14 items-center bg-card px-2 md:flex')}
     >
-      <span className="block transition-transform duration-300 ease-out group-hover:-translate-y-full text-foreground/70 text-sm font-medium font-headline uppercase tracking-wider">
-        {label}
+      <span
+        aria-hidden
+        className={cn(
+          'pointer-events-none absolute left-0 top-2 h-10 transition-[transform,width,opacity] duration-500 ease-settle',
+          target && frame ? 'opacity-100' : 'opacity-0',
+        )}
+        style={frame ? { width: frame.w, transform: `translateX(${frame.x}px)` } : undefined}
+      >
+        {['left-0 top-0 border-l-[3px] border-t-[3px]', 'right-0 top-0 border-r-[3px] border-t-[3px]', 'bottom-0 left-0 border-b-[3px] border-l-[3px]', 'bottom-0 right-0 border-b-[3px] border-r-[3px]'].map((corner) => (
+          <span key={corner} className={cn('absolute h-2.5 w-2.5 border-primary', corner)} />
+        ))}
       </span>
-      <span className="absolute top-full left-0 block transition-transform duration-300 ease-out group-hover:-translate-y-full text-primary-container text-sm font-medium font-headline uppercase tracking-wider">
-        {label}
-      </span>
-    </a>
+      {links.map(({ id, label }) => (
+        <Link
+          key={id}
+          ref={(el) => {
+            refs.current[id] = el
+          }}
+          href={`/#${id}`}
+          aria-current={current === id ? 'location' : undefined}
+          onMouseEnter={() => setHovered(id)}
+          onFocus={() => setHovered(id)}
+          onBlur={() => setHovered(null)}
+          className="group flex h-10 items-center whitespace-nowrap rounded px-4 text-[0.9375rem] font-medium"
+        >
+          <RollText>{label}</RollText>
+        </Link>
+      ))}
+    </nav>
   )
 }
 
 export function NavBar() {
   const [isOpen, setIsOpen] = useState(false)
-  const [scrolled, setScrolled] = useState(false)
-  const prefersReducedMotion = useReducedMotion()
+  const [docked, setDocked] = useState(false)
+  const toggleRef = useRef<HTMLButtonElement>(null)
+  const topRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 80)
-    window.addEventListener('scroll', onScroll, { passive: true })
-    return () => window.removeEventListener('scroll', onScroll)
+    if (!topRef.current) return
+    const observer = new IntersectionObserver(([entry]) => setDocked(!entry.isIntersecting))
+    observer.observe(topRef.current)
+    return () => observer.disconnect()
   }, [])
 
-  // Lock body scroll when menu open
   useEffect(() => {
-    document.body.style.overflow = isOpen ? 'hidden' : ''
-    return () => { document.body.style.overflow = '' }
+    if (!isOpen) return
+    document.body.style.overflow = 'hidden'
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return
+      setIsOpen(false)
+      toggleRef.current?.focus()
+    }
+    // The menu only exists below md; release the scroll lock if the viewport grows past it.
+    const desktop = window.matchMedia('(min-width: 768px)')
+    const onResize = () => desktop.matches && setIsOpen(false)
+    window.addEventListener('keydown', onKey)
+    desktop.addEventListener('change', onResize)
+    return () => {
+      document.body.style.overflow = ''
+      window.removeEventListener('keydown', onKey)
+      desktop.removeEventListener('change', onResize)
+    }
   }, [isOpen])
 
-  // Close on Escape key
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setIsOpen(false) }
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [])
-
   return (
-    <div className="fixed top-5 left-0 right-0 z-50 flex justify-center px-4">
-      <m.div
-        initial={{ y: -80, opacity: 0 }}
-        animate={{
-          y: 0,
-          opacity: 1,
-          backgroundColor: scrolled ? 'rgba(10,10,10,0.88)' : 'rgba(0,0,0,0)',
-          borderColor: scrolled ? 'rgba(255,255,255,0.08)' : 'rgba(255,255,255,0)',
-          boxShadow: scrolled ? '0 12px 50px rgba(0,0,0,0.7)' : '0 0px 0px rgba(0,0,0,0)',
-        }}
-        transition={{
-          y: { type: 'spring', stiffness: 280, damping: 28, delay: 0.1 },
-          opacity: { duration: 0.4, delay: 0.1 },
-          backgroundColor: { duration: 0.35, ease: 'easeInOut' },
-          borderColor: { duration: 0.35, ease: 'easeInOut' },
-          boxShadow: { duration: 0.35, ease: 'easeInOut' },
-        }}
-        className={[
-          'w-full max-w-4xl overflow-hidden border rounded-2xl',
-          scrolled ? 'backdrop-blur-2xl' : '',
-        ].join(' ')}
-      >
-        {/* Main bar */}
-        <div className="flex items-center justify-between px-5 py-3">
-          {/* Logo */}
-          <Link href="/" className="flex items-center shrink-0">
-            <img src="/logo.svg" alt="IK Smart Solution" className="h-9 w-auto" />
-          </Link>
-
-          {/* Desktop nav */}
-          <nav className="hidden md:flex items-center gap-7">
-            {links.map(({ href, label }) => (
-              <NavLink key={href} href={href} label={label} />
-            ))}
-          </nav>
-
-          {/* Desktop CTA */}
+    <>
+      <div ref={topRef} aria-hidden className="absolute top-0 h-24 w-px" />
+      <header className="pointer-events-none fixed inset-x-0 top-3 z-50 px-3 sm:px-5 md:top-4">
+        <div
+          className={cn(
+            'mx-auto flex items-center justify-between gap-1.5 transition-[max-width] duration-700 ease-settle [&>*]:pointer-events-auto',
+            docked ? 'max-w-[82.5rem] md:max-w-[42.875rem]' : 'max-w-[82.5rem]',
+          )}
+        >
           <Link
-            href="#contact"
-            className="hidden md:inline-flex relative overflow-hidden items-center gold-gradient text-on-primary font-bold px-5 py-2 rounded-full text-sm font-headline uppercase tracking-wider group"
+            href="/"
+            className={cn(
+              island,
+              'group flex h-14 shrink-0 items-center bg-ink px-4 ring-1 ring-inset ring-white/15',
+            )}
           >
-            <span className="relative z-10">Free Assessment</span>
-            <span className="absolute inset-0 w-1/3 -skew-x-[18deg] bg-white/30 -translate-x-full group-hover:translate-x-[400%] transition-transform duration-700 ease-out" />
+            <img
+              src="/logo.svg"
+              alt="IK Smart Solution"
+              className="h-12 w-auto transition-transform duration-500 ease-settle group-hover:scale-110"
+            />
           </Link>
 
-          {/* Mobile toggle */}
-          <m.button
-            className="md:hidden p-2.5 rounded-lg text-on-surface-variant hover:text-foreground hover:bg-surface-container-high transition-colors"
-            onClick={() => setIsOpen(!isOpen)}
-            whileTap={{ scale: 0.88 }}
+          <DesktopLinks />
+
+          <div className={cn(island, 'hidden bg-card p-1.5 md:block')}>
+            <Link href="/#contact" className={buttonVariants()}>
+              <RollText>Free Assessment</RollText>
+            </Link>
+          </div>
+
+          <button
+            ref={toggleRef}
+            type="button"
+            className={cn(island, 'relative h-14 w-14 bg-card md:hidden')}
+            onClick={() => setIsOpen((v) => !v)}
             aria-label={isOpen ? 'Close menu' : 'Open menu'}
             aria-expanded={isOpen}
             aria-controls="mobile-menu"
           >
-            <AnimatePresence mode="wait" initial={false}>
-              <m.div
-                key={isOpen ? 'x' : 'menu'}
-                initial={{ rotate: -80, opacity: 0 }}
-                animate={{ rotate: 0, opacity: 1 }}
-                exit={{ rotate: 80, opacity: 0 }}
-                transition={{ duration: 0.14 }}
-              >
-                {isOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-              </m.div>
-            </AnimatePresence>
-          </m.button>
+            {[0, 1].map((i) => (
+              <span
+                key={i}
+                className={cn(
+                  'absolute left-[1.125rem] top-[1.6875rem] h-0.5 w-5 bg-ink transition-transform duration-300 ease-settle',
+                  i === 0 ? '-translate-y-1' : 'translate-y-1',
+                  isOpen && (i === 0 ? 'translate-y-0 rotate-45' : 'translate-y-0 -rotate-45'),
+                )}
+              />
+            ))}
+          </button>
         </div>
 
-        {/* Mobile menu */}
-        <AnimatePresence initial={false}>
-          {isOpen && (
-            <m.div
-              id="mobile-menu"
-              key="mobile-menu"
-              initial={{ height: 0, opacity: 0 }}
-              animate={{ height: 'auto', opacity: 1 }}
-              exit={{ height: 0, opacity: 0 }}
-              transition={prefersReducedMotion ? { duration: 0 } : {
-                height: { duration: 0.38, ease: [0.4, 0, 0.2, 1] },
-                opacity: { duration: 0.25, ease: 'easeOut' },
-              }}
-              className="overflow-hidden md:hidden bg-background/95 backdrop-blur-2xl"
-            >
-              <div className="px-5 pt-1 pb-5 border-t border-outline-variant/15">
-                <nav className="flex flex-col">
-                  {links.map(({ href, label }, i) => (
-                    <m.a
-                      key={href}
-                      href={href}
-                      onClick={() => setIsOpen(false)}
-                      initial={{ opacity: 0, x: -14 }}
-                      animate={{ opacity: 1, x: 0 }}
-                      transition={{ delay: i * 0.055 + 0.04 }}
-                      className="py-3 text-sm text-on-surface-variant hover:text-primary-container transition-colors font-headline uppercase tracking-wider border-b border-outline-variant/10 last:border-0"
-                    >
-                      {label}
-                    </m.a>
-                  ))}
-                </nav>
-
-                {/* Mobile CTA */}
-                <m.div
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: links.length * 0.055 + 0.08 }}
-                  className="mt-4"
+        {isOpen && (
+          <div
+            id="mobile-menu"
+            className={cn(island, 'animate-hero pointer-events-auto mt-1.5 bg-card p-5 md:hidden')}
+          >
+            <nav aria-label="Mobile" className="flex flex-col">
+              {links.map(({ id, label }, i) => (
+                <Link
+                  key={id}
+                  href={`/#${id}`}
+                  onClick={() => setIsOpen(false)}
+                  className="type-title animate-hero rounded-md py-3 text-3xl"
+                  style={{ animationDelay: `${0.05 + i * 0.05}s` }}
                 >
-                  <a
-                    href="#contact"
-                    onClick={() => setIsOpen(false)}
-                    className="relative overflow-hidden flex items-center justify-center gold-gradient text-on-primary font-bold py-3 rounded-full font-headline uppercase tracking-wider text-sm group"
-                  >
-                    <span className="relative z-10">Book a Free Assessment</span>
-                    <span className="absolute inset-0 w-1/3 -skew-x-[18deg] bg-white/30 -translate-x-full group-hover:translate-x-[400%] transition-transform duration-700 ease-out" />
-                  </a>
-                </m.div>
-              </div>
-            </m.div>
-          )}
-        </AnimatePresence>
-      </m.div>
-    </div>
+                  {label}
+                </Link>
+              ))}
+            </nav>
+            <Link
+              href="/#contact"
+              onClick={() => setIsOpen(false)}
+              className={buttonVariants({ size: 'lg', className: 'mt-5 w-full' })}
+            >
+              Book a Free Assessment
+            </Link>
+          </div>
+        )}
+      </header>
+    </>
   )
 }
