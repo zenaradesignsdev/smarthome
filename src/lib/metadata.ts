@@ -8,7 +8,7 @@ import type { Metadata } from 'next'
 export const siteConfig = {
   name: 'IK Smart Solution',
   description: 'Military-grade smart home security systems for Toronto and the GTA. Custom CCTV, biometric access control, smart locks, and 24/7 local monitoring. Brand-agnostic, fully bespoke.',
-  url: process.env.NEXT_PUBLIC_SITE_URL ?? 'https://smarthouse.to',
+  url: process.env.NEXT_PUBLIC_SITE_URL ?? 'https://www.iksmartsolution.ca',
   ogImage: '/og-image.jpg',
   locale: 'en_CA',
 } as const

@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import { fontSans } from '@/lib/fonts'
 import { Providers } from '@/providers/Providers'
-import { generateMetadata } from '@/lib/metadata'
+import { generateMetadata, siteConfig } from '@/lib/metadata'
 import '@/app/globals.css'
 
 export const metadata: Metadata = generateMetadata()
@@ -12,7 +12,7 @@ const jsonLd = {
   name: 'IK Smart Solution',
   description:
     'Independent smart home security integrators serving Toronto and the GTA. Custom CCTV, biometric access control, smart locks, and 24/7 monitoring.',
-  url: 'https://smarthouse.to',
+  url: siteConfig.url,
   telephone: '+14376063658',
   email: 'smarthousecan@gmail.com',
   areaServed: {

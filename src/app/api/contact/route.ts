@@ -82,7 +82,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     'Message:',
     message,
   ]
-    .filter(Boolean)
+    .filter((line) => line !== null)
     .join('\n')
 
   // 1. Notify the client

@@ -3,7 +3,7 @@ import Link from 'next/link'
 const columns = [
   {
     title: 'Solutions',
-    href: '/#solutions',
+    href: '/#services',
     items: ['CCTV', 'Access Control', 'Smart Locks', 'Alarm Systems'],
   },
   { title: 'Company', href: '/#contact', items: ['Contact Us'] },
